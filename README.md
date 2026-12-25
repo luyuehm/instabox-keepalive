@@ -212,6 +212,16 @@ keepalive.sh 移植了同一套轮转逻辑（`--watch` 常驻和 cron `--once` 
 - 与 Worker 版的两点差异：没有 `INSTABOX_PEAK_HOURS` 自动排点、停机时长封顶 600 秒（Worker 超 10 分钟走 KV 存储，sh 版直接封顶）；`--status` 会多打一行每台的 `maxRun 剩 Xmin`
 - 平台 max-run 强制挂起的冷却期内（`cooldownUntil` 未到）自动跳过，不白打唤醒接口
 
+### 免费机固定槽位（本 fork 补充）：90 分钟一档
+
+默认 4 个槽位间隔 > 120 分钟，免费机会在中间撞上 `maxRunMinutes=120` 的上限被强制暂停（兜底 `轮转(limit)` 能救，但时间点不可预期）。把槽位设成 90 分钟一档即可让轮转永远落在固定时刻：
+
+```env
+INSTABOX_CYCLE_AT=00:00,01:30,03:00,04:30,06:00,07:30,09:00,10:30,12:00,13:30,15:00,16:30,18:00,19:30,21:00,22:30
+```
+
+生成脚本：`python3 tools/cycle_slots.py --every 90 --format env`；详见 [docs/FREE-TIER-ROTATION.md](docs/FREE-TIER-ROTATION.md)。
+
 ## 接口
 
 ```
